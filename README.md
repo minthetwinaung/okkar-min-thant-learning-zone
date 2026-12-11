@@ -8,6 +8,7 @@ A free, colourful learning website for kindergarten children, with big pictures,
 
 | Section | What children do |
 |---|---|
+| 📅 **School Revision** | 799 questions from the June to November worksheets, with colour photos, answers, a short reason, a quiz and a print button |
 | 📚 **Lessons** | English, Myanmar, Maths and Science units with picture cards, voice, narrated "Watch" lessons, practice questions and games |
 | 🎵 **Video Songs** | Famous English kids' songs (ABC, numbers, colours, nursery rhymes, movement) |
 | 🎨 **Art Studio** | Paint and colour pages (vehicles, heroes, toys, rainbow) with colour-word missions, plus drawing-tutorial videos |
@@ -22,19 +23,25 @@ It's a plain static site with no build step, no server and no libraries. Open `i
 
 ```
 index.html        page shell
-css/style.css     all styles
+css/style.css     main styles
+css/revision.css  School Revision styles
 js/config.js      site title, voice settings, lesson videos
 js/data.js        lesson units (words, pictures, questions)
 js/songs.js       video song list
 js/art.js         Art Studio video list
 js/family.js      family photos, captions, words and videos
+js/rev/*.js       School Revision questions and answers, one file per month
+js/revision.js    School Revision pages, drawings and quiz
 js/app.js         the app (router, voice, games, studio, album)
 audio/            recorded Myanmar voice clips (mp3)
 img/              pictures and family photos
+img/photo/        colour photos from Wikimedia Commons (credits.json lists author and licence)
+img/pic/          drawings (Noto Emoji, Apache License 2.0)
 ```
 
 ## Editing
 
+- **School Revision questions:** edit the month file in `js/rev/`. The field names are explained at the top of `js/rev/base.js`.
 - **Title and settings:** `js/config.js`
 - **Songs or art videos:** `js/songs.js` and `js/art.js`. Each entry is a YouTube video ID.
 - **Family photos:** put the photo in `img/family/` and a small copy in `img/family/t/`, then add a line in `js/family.js`.

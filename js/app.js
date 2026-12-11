@@ -177,6 +177,9 @@ function home() {
       h('div', null, h('h1', null, 'Hello! Let’s learn today! 🌈'), h('p', null, 'Big colour pictures, talking words, lesson videos, games and practice for KG.'),
         daily && h('div', { class: 'daily', onclick: () => lightbox(daily.u, daily.g, daily.i) }, h('img', { src: daily.c.img, alt: '' }), h('div', null, h('b', null, '⭐ Word of the day'), h('span', null, 'Tap to see it big and hear it!')))),
       h('div', { class: 'big' }, '🎒📚🌟')),
+    REVQA ? h('a', { class: 'songbanner rvbanner', href: '#/qa' }, h('div', { class: 'thumbs', 'aria-hidden': 'true' }, ['lion', 'strawberry', 'butterfly'].map(k => h('img', { src: 'img/photo/' + k + '.webp', alt: '' }))),
+      h('div', null, h('h3', null, 'School Revision'), h('p', null, REVQA.total + ' worksheet questions with colour photos and answers, June to November')),
+      h('span', { class: 'go' }, '📖 Study now')) : null,
     h('div', { class: 'banners' },
       songCount ? h('a', { class: 'songbanner', href: '#/songs' }, h('div', { class: 'em', 'aria-hidden': 'true' }, '🎵'),
         h('div', null, h('h3', null, 'Sing-along Songs'), h('p', null, songCount + ' famous English songs: ABC, numbers, animals and dancing!')),
@@ -215,7 +218,8 @@ function subjectPage(k) {
   const us = UNITS.filter(u => u.subject === k);
   shell(h('div', null, h('div', { class: 'crumb' }, h('a', { href: '#/' }, '🏠 Home')),
     h('div', { class: 'utitle' }, h('div', { class: 'em my' }, S.emoji), h('div', null, h('h1', null, S.name), h('p', null, S.blurb))),
-    h('div', { class: 'grid subjects' }, us.map(unitTile))), S.color);
+    h('div', { class: 'grid subjects' }, us.map(unitTile)),
+    REVQA && REVQA.tilesFor(k).length ? [h('h2', { class: 'sec' }, '📅 School revision: questions and answers'), h('div', { class: 'rvtiles' }, REVQA.tilesFor(k))] : null), S.color);
 }
 
 /* ---------- unit page ---------- */
@@ -1417,13 +1421,16 @@ function familyPage(tab) {
   return () => { famTok++; if (extra) extra(); stopSpeech(); const m = $('.modal.famm'); if (m) m.remove(); };
 }
 
+/* ---------- SCHOOL REVISION (js/revision.js) ---------- */
+const REVQA = window.KGREVISION ? window.KGREVISION({ h, shell, speak, stopSpeech, shuffle, rnd, store, prog, addStars, toast, confetti, party, SUBJ, UNITS }) : null;
+
 /* ---------- router ---------- */
 let cleanup = null;
 function route() {
   if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; } stopSpeech(); readTok++;
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (songClose) songClose();
-  if (p[0] === 'songs') songsPage(p[1]); else if (p[0] === 'art') cleanup = artPage(p[1]); else if (p[0] === 'code') cleanup = codePage(p[1]); else if (p[0] === 'family') cleanup = familyPage(p[1]); else if (p[0] === 's') subjectPage(p[1]); else if (p[0] === 'u') { unitPage(p[1], p[2]); const b = $('.wrap > div > div:last-child'); cleanup = () => { const x = document.querySelector('.wrap > div'); const l = x && x.lastElementChild; if (l && l.__cleanup) l.__cleanup(); }; } else home();
+  if (p[0] === 'qa' && REVQA) cleanup = REVQA.page(p[1], p[2]) || null; else if (p[0] === 'songs') songsPage(p[1]); else if (p[0] === 'art') cleanup = artPage(p[1]); else if (p[0] === 'code') cleanup = codePage(p[1]); else if (p[0] === 'family') cleanup = familyPage(p[1]); else if (p[0] === 's') subjectPage(p[1]); else if (p[0] === 'u') { unitPage(p[1], p[2]); const b = $('.wrap > div > div:last-child'); cleanup = () => { const x = document.querySelector('.wrap > div'); const l = x && x.lastElementChild; if (l && l.__cleanup) l.__cleanup(); }; } else home();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
